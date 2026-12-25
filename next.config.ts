@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // GitHub Pages has no image-optimization server.
   images: { unoptimized: true },
+  // `next upgrade --agent` and its reminders only propose security fixes.
+  experimental: { agentUpgrade: "security" },
   turbopack: {
     rules: {
       "*.css": {
