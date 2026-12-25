@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** Shows the email address as text with a button that copies it. */
+/** Shows the email address as text with a button that copies it. Takes its font and size from around it. */
 export default function CopyEmail({ email }: { email: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -18,11 +18,11 @@ export default function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="font-mono text-sm text-ink select-all">{email}</span>
+      <span className="text-ink select-all">{email}</span>
       <button
         type="button"
         onClick={copy}
-        className="rounded-md border border-line px-3 py-1 font-mono text-xs text-bright hover:border-bright"
+        className="rounded-md border border-line px-[0.9em] py-[0.35em] text-[0.75em] text-bright hover:border-bright"
       >
         {status === "copied" ? "Copied" : status === "failed" ? "Select and copy" : "Copy"}
       </button>

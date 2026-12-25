@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* The timeline's wide layout. Without motion it stays up and down (see Timeline.tsx). */
+@custom-variant sideways {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 /*
   Dark theme. Change --color-page to try another background, e.g. a deep navy (#0b1428).
 */
@@ -146,4 +153,11 @@ html:has(.photo-zoom[open]) {
 /* A zoomed photo fills the screen, leaving room for the close button. */
 .photo-zoom-picture {
   width: calc(min(100vw - 2rem, (100dvh - 8rem) * var(--ratio)) * var(--magnify));
+}
+
+/* Contact timeline: hidden until its animation is ready, so nothing flashes or jumps first (see Timeline.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .timeline:not([data-ready]) [data-zoomer] {
+    visibility: hidden;
+  }
 }

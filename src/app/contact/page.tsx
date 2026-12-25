@@ -1,85 +1,49 @@
 import type { Metadata } from "next";
 import CopyEmail from "@/components/CopyEmail";
 import PageShell from "@/components/PageShell";
-import Placeholder from "@/components/Placeholder";
+import Timeline from "@/components/Timeline";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = { title: "Contact" };
 
-const buttonClass =
-  "inline-flex items-center rounded-md border px-5 py-2 font-mono text-xs tracking-[0.12em] uppercase";
+const linkClass = "text-bright underline underline-offset-[0.3em] hover:text-muted";
 
 export default function ContactPage() {
   return (
-    <PageShell>
-      <div className="max-w-2xl">
-        <h1 className="font-display text-5xl tracking-[0.04em] text-bright">{site.name}</h1>
+    <PageShell fullWidth>
+      {/* On wide screens the timeline fills the window, so it takes back the space PageShell leaves around it. */}
+      <div className="sideways:-mt-32 sideways:-mb-24">
+        <Timeline>
+          <h1 className="font-display text-[min(3.25rem,11vw)] leading-none tracking-[0.04em] text-bright sm:text-7xl sideways:text-[clamp(3.5rem,min(6.7vw,11vh),8rem)]">
+            {site.name}
+          </h1>
 
-        <div className="mt-10 flex flex-col gap-10">
-          <section>
-            <h2 className="font-mono text-xs tracking-[0.12em] uppercase text-muted">Experience</h2>
+          <section
+            aria-label="Contact details"
+            className="mt-8 flex flex-col gap-5 font-mono text-base sm:text-xl sideways:mt-[1.2em] sideways:gap-[0.9em] sideways:text-[clamp(1.1rem,2.6vh,1.6rem)]"
+          >
+            <CopyEmail email={site.email} />
 
-            <article className="mt-4">
-              <h3 className="text-bright">Data Science Co-op</h3>
-               <p className="font-mono text-xs text-muted">Aviva Canada - Commercial Auto Pricing & Modelling Team · 09 2026 - 12 2026</p>
-               <ul className="mt-2 list-disc pl-5">
-                 <li>Your bullet here</li>
-               </ul>
-            </article>
-          </section>
-        </div>
-
-        <div className="mt-10 flex flex-col gap-10">
-          <section>
-            <h2 className="font-mono text-xs tracking-[0.12em] uppercase text-muted">Experience</h2>
-
-            <article className="mt-4">
-              <h3 className="text-bright">Role title</h3>
-               <p className="font-mono text-xs text-muted">Organization · Dates</p>
-               <ul className="mt-2 list-disc pl-5">
-                 <li>Your bullet here</li>
-               </ul>
-            </article>
-          </section>
-        </div>
-
-        <section aria-label="Contact details" className="mt-12 flex flex-col gap-5 border-t border-line pt-8">
-          <CopyEmail email={site.email} />
-
-          <ul className="flex flex-wrap gap-6 font-mono text-sm">
-            <li>
-              <a href={site.github} target="_blank" rel="noopener noreferrer" className="text-bright underline underline-offset-4">
-                GitHub
-              </a>
-            </li>
-            <li>
-              {site.linkedin ? (
-                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="text-bright underline underline-offset-4">
+            <ul className="flex flex-wrap gap-x-[2em] gap-y-3">
+              <li>
+                <a href={site.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   LinkedIn
                 </a>
-              ) : (
-                <span className="text-muted" title="LinkedIn URL not added yet">
-                  LinkedIn (link coming soon)
-                </span>
-              )}
-            </li>
-          </ul>
-
-          <div className="flex flex-wrap gap-4">
-            {site.resumePdf ? (
-              <a href={site.resumePdf} download className={`${buttonClass} border-bright text-bright hover:bg-bright hover:text-page`}>
-                Download Resume
-              </a>
-            ) : (
-              <button type="button" disabled className={`${buttonClass} cursor-not-allowed border-line text-muted`}>
-                Download Resume (coming soon)
-              </button>
-            )}
-            <a href={`mailto:${site.email}`} className={`${buttonClass} border-bright text-bright hover:bg-bright hover:text-page`}>
-              Email
-            </a>
-          </div>
-        </section>
+              </li>
+              <li>
+                {/* Opens a new message in the visitor's default mail app. */}
+                <a href={`mailto:${site.email}`} className={linkClass}>
+                  Email
+                </a>
+              </li>
+            </ul>
+          </section>
+        </Timeline>
       </div>
     </PageShell>
   );
