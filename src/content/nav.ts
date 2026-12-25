@@ -1,5 +1,9 @@
-import type { LegendItem } from "@/components/Legend";
+export type NavItem = { label: string; href: string };
 
-/** Site-level links shown at the bottom of a legend. */
-export const WORK: LegendItem = { label: "Work", href: "/work/" };
-export const CONTACT: LegendItem = { label: "Contact", href: "/contact/" };
+/** Menu buttons shown in the header on every page, in order. */
+export const navItems: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Projects", href: "/projects/" },
+  { label: "Photography", href: "/photography/" },
+  { label: "Contact", href: "/contact/" },
+];

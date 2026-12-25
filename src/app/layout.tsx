@@ -5,6 +5,8 @@ import "@fontsource/cormorant-sc/600.css";
 import "@fontsource-variable/source-serif-4/opsz.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
+import { HomeExitProvider } from "@/components/HomeExit";
+import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
   title: {
@@ -17,7 +19,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="antialiased">
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <HomeExitProvider>
+          <SiteHeader />
+          {children}
+        </HomeExitProvider>
+      </body>
     </html>
   );
 }

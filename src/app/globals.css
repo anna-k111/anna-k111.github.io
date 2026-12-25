@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /*
-  Placeholder theme: white background, black / navy / gray text.
-  Swap these values once the visual identity is decided.
+  Dark theme. Change --color-page to try another background, e.g. a deep navy (#0b1428).
 */
 @theme {
-  --color-page: #ffffff;
-  --color-ink: #111111;
-  --color-navy: #1b2a4a;
-  --color-muted: #6b7280;
-  --color-line: #e5e7eb;
+  --color-page: #0a0a0a;
+  --color-ink: #e5e7eb;
+  --color-bright: #ffffff;
+  --color-muted: #9ca3af;
+  --color-menu: #6b7280;
+  --color-line: #2f3338;
 
   --font-display: "Cormorant SC", Georgia, serif;
   --font-serif: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
@@ -17,7 +17,13 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
+}
+
+/* No scrolling behind the open phone menu. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -36,4 +42,22 @@ body {
   0%   { text-shadow: 0 50px 20px rgba(255,255,255,0); opacity: 0; color: transparent; }
   50%  { text-shadow: 0 0 5px rgba(255,255,255,0.8);  opacity: 1; color: transparent; }
   100% { text-shadow: 0 0 0 rgba(255,255,255,0);       color: #fff; opacity: 1; }
+}
+
+/* Greeting letters. Without motion they are simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .greeting-char {
+    animation: shadowFirst 0.8s both;
+  }
+}
+
+/* Phone menu: a soft glow in the star colors, with stars only near the left and right edges. */
+.menu-edge-glow {
+  background:
+    radial-gradient(4.5rem 45% at 0 50%, rgb(132 130 199 / 0.5), transparent),
+    radial-gradient(4.5rem 45% at 100% 50%, rgb(132 130 199 / 0.5), transparent);
+}
+
+.menu-edge-mask {
+  mask-image: linear-gradient(to right, #000, transparent 20%, transparent 80%, #000);
 }

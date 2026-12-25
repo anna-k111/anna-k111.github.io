@@ -22,7 +22,7 @@ export default function CopyEmail({ email }: { email: string }) {
       <button
         type="button"
         onClick={copy}
-        className="rounded-md border border-line px-3 py-1 font-mono text-xs text-navy hover:border-navy"
+        className="rounded-md border border-line px-3 py-1 font-mono text-xs text-bright hover:border-bright"
       >
         {status === "copied" ? "Copied" : status === "failed" ? "Select and copy" : "Copy"}
       </button>
