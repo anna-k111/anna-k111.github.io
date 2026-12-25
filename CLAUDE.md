@@ -22,8 +22,9 @@ Important things are under `src/`, where components, app and content live.
   - `PageShell`: page column. With `fullWidth`, children apply `columnClass` themselves.
   - `PhotoCollage`, `PhotoZoom`: the photography page's opening animation and collage, and the full-screen zoom. Timings are at the top of each file.
   - `Timeline`: the Contact page timeline, animated with `gsap`. Sizes, zoom and timings are at the top of the file. The contact details are passed in as `children`.
+  - `ProjectsIntro`, `ProjectSection`: the Projects page heading with its zoom into the first project, and one project. Zoom and unfolding settings are at the top of `ProjectsIntro.tsx`.
   - `Placeholder`: dashed box marking missing content.
-- To add a project: add an entry to `projects.ts` and create `src/app/projects/<slug>/page.tsx`.
+- To add a project: import its image and add an entry in `projects.ts` and create `src/app/projects/<slug>/page.tsx`.
 - To add a photo: make `<name>.webp` (1100px wide) and `<name>-large.webp` (2800px on the longest side) in `public/photography/` without metadata, then add it to `photos.ts`. Originals stay in `photo-originals/`, which Git ignores because they contain GPS locations. Never commit them.
 
 ## Tech notes
@@ -36,7 +37,8 @@ Important things are under `src/`, where components, app and content live.
 - Menu links and "View Case Study" buttons: gray mono uppercase that turns white on hover.
 - The greeting exit animation lasts 0.6 seconds and only plays when leaving Home.
 - Phone menu: stacked links with lines between them, and glitter only at the left and right edges. It fades in, then the links ripple in from top to bottom. Closing is a plain fade. Timings are the `--menu-*` settings in `globals.css`.
-- Projects page: numbered sections with faint full-width lines between them. The image goes on the right, or between the description and button on phones.
+- Projects page: numbered sections with faint full-width lines between them. The image goes on the right, or between the description and button on phones, with square corners. On laptops (1024px and up) the heading is large and at the left; scrolling shrinks and fades it while the first project grows to fill the screen, on plain black. Faint gray lines above and below the first project move apart as it grows. Later projects each fill a screen.
+- The Projects page unfolds every time it opens: text slides up, the gray lines draw across and the plot opens downwards. Any scroll, click or key skips it.
 - Photography page: photos print out in a central stack, all cropped to one 3:4 size, then glide into my collage and uncrop. It plays every time the page opens, and any click, scroll or key skips it. One column on phones, with the three McGill photos side by side. They print separately but open as one block (`parts` in `photos.ts`). On touch screens, a zoomed photo has arrows to the previous and next one. No captions.
 - Contact page: contact details first, then my timeline. On laptops (1024px and up) both share one screen: scrolling first enlarges the timeline while my details shrink towards the top left, then slides the timeline sideways. On phones or without motion it runs up and down, with no zoom. White on black, no accent color. No resume download and no heavy technical detail, because the site is public.
 
@@ -50,12 +52,12 @@ Update this section at the end of a session. Check `git status` and `git log` to
 
 **Branch:** `projects`, for the Projects page. The branches build on each other: `landing-menu`, then `photography`, `contact` and `projects`. None of them are merged into `main` yet.
 
-**Done:** landing page, header and phone menu, dark theme, Projects page layout with the Genomic PCA section, photography page, Contact page.
+**Done:** landing page, header and phone menu, dark theme, Projects page layout with the Genomic PCA section, photography page, Contact page, Projects page zoom layout.
 
 **Unfinished**
 - Genomic PCA case study page: placeholder only. An older version is in Git history: `git show 28e6262:src/app/work/genomic-pca/page.tsx`.
 
 **Waiting on me**
 - Alt text for the Genomic PCA plot in `projects.ts`.
+- A larger Genomic PCA plot (about 2000px wide), saved over `public/genomic_pca.png`.
 - Alt text for the photos in `photos.ts`.
-- Resume PDF: never commit `public/Anna_Kotenko_CV_121226.pdf`, because it shows my phone number. Nothing on the site links to it now.

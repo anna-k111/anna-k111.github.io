@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* The timeline's wide layout. Without motion it stays up and down (see Timeline.tsx). */
+/* The wide layout of the Contact and Projects pages, which scrolling animates. Not used without motion. */
 @custom-variant sideways {
   @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
     @slot;
@@ -153,6 +153,13 @@ html:has(.photo-zoom[open]) {
 /* A zoomed photo fills the screen, leaving room for the close button. */
 .photo-zoom-picture {
   width: calc(min(100vw - 2rem, (100dvh - 8rem) * var(--ratio)) * var(--magnify));
+}
+
+/* Projects page: hidden until its opening animation is ready, so nothing flashes first (see ProjectsIntro.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .projects-intro:not([data-ready]) [data-stage] {
+    visibility: hidden;
+  }
 }
 
 /* Contact timeline: hidden until its animation is ready, so nothing flashes or jumps first (see Timeline.tsx). */
