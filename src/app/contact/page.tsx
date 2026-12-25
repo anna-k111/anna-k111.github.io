@@ -15,8 +15,33 @@ export default function ContactPage() {
       <div className="max-w-2xl">
         <h1 className="font-display text-5xl tracking-[0.04em] text-bright">{site.name}</h1>
 
-        {/* TODO: replace with resume content */}
-        <Placeholder label="Resume content" className="mt-10 min-h-96" />
+        <div className="mt-10 flex flex-col gap-10">
+          <section>
+            <h2 className="font-mono text-xs tracking-[0.12em] uppercase text-muted">Experience</h2>
+
+            <article className="mt-4">
+              <h3 className="text-bright">Data Science Co-op</h3>
+               <p className="font-mono text-xs text-muted">Aviva Canada - Commercial Auto Pricing & Modelling Team · 09 2026 - 12 2026</p>
+               <ul className="mt-2 list-disc pl-5">
+                 <li>Your bullet here</li>
+               </ul>
+            </article>
+          </section>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-10">
+          <section>
+            <h2 className="font-mono text-xs tracking-[0.12em] uppercase text-muted">Experience</h2>
+
+            <article className="mt-4">
+              <h3 className="text-bright">Role title</h3>
+               <p className="font-mono text-xs text-muted">Organization · Dates</p>
+               <ul className="mt-2 list-disc pl-5">
+                 <li>Your bullet here</li>
+               </ul>
+            </article>
+          </section>
+        </div>
 
         <section aria-label="Contact details" className="mt-12 flex flex-col gap-5 border-t border-line pt-8">
           <CopyEmail email={site.email} />

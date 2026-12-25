@@ -5,5 +5,5 @@ export const site = {
   github: "https://github.com/anna-k111",
   linkedin: "https://www.linkedin.com/in/anna-kotenko-bb2710265/",
   // TODO: add your resume PDF to /public and set this to e.g. "/resume.pdf".
-  resumePdf: "",
+  resumePdf: "/Anna_Kotenko_CV_121226.pdf",
 };

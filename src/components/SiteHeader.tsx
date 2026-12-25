@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import logo from "@/app/icon.svg";
 import { navItems } from "@/content/nav";
 import GlitterWrap from "./GlitterWrap";
@@ -27,7 +27,7 @@ function Logo({ onClick }: { onClick?: () => void }) {
   );
 }
 
-/** Logo and menu shown on every page. Below `md` the menu opens full screen. */
+/** Logo and menu shown on every page. Below `lg` (1024px) the menu opens full screen. */
 export default function SiteHeader() {
   const pathname = usePathname();
   const { leaveHome } = useHomeExit();
@@ -46,9 +46,18 @@ export default function SiteHeader() {
 
   const closeMenu = () => dialogRef.current?.close();
 
-  // The phone menu is hidden on wide screens, so close it if the window grows past `md`.
+  // Keep the glitter until the menu has faded out, unless it was reopened meanwhile.
+  async function handleClose() {
+    setOpen(false);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    if (!dialog.open) setGlitter(false);
+  }
+
+  // The phone menu is hidden on wide screens, so close it if the window grows past `lg`.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 48rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onChange = () => wide.matches && dialogRef.current?.close();
     wide.addEventListener("change", onChange);
     return () => wide.removeEventListener("change", onChange);
@@ -62,8 +71,9 @@ export default function SiteHeader() {
   }
 
   const links = (className: string) =>
-    navItems.map((item) => (
-      <li key={item.href}>
+    navItems.map((item, i) => (
+      // --row staggers the phone menu's ripple (see globals.css).
+      <li key={item.href} style={{ "--row": i } as CSSProperties}>
         <Link
           href={item.href}
           onClick={closeMenu}
@@ -81,11 +91,12 @@ export default function SiteHeader() {
       <header className={`fixed inset-x-0 top-0 z-40 ${onHome ? "" : "bg-page"}`}>
         <div className={barClass}>
           <Logo />
+          {/* to change text size change text-xs, text-sm, text-base, text-lg*/}
 
-          <nav aria-label="Main" className="hidden md:block">
-            <ul className="flex gap-10">
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex gap-30">  {/*space between buttons*/}
               {links(
-                "font-mono text-xs tracking-[0.3em] text-menu uppercase transition-colors hover:text-bright focus-visible:text-bright focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bright",
+                "font-mono text-lg tracking-[0.3em] text-menu uppercase transition-colors hover:text-bright focus-visible:text-bright focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bright",
               )}
             </ul>
           </nav>
@@ -95,7 +106,7 @@ export default function SiteHeader() {
             onClick={openMenu}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className={`${toggleClass} md:hidden`}
+            className={`${toggleClass} lg:hidden`}
           >
             <span aria-hidden="true" className="flex flex-col gap-[5px]">
               <span className="block h-0.5 w-5 bg-bright" />
@@ -107,30 +118,31 @@ export default function SiteHeader() {
         </div>
       </header>
 
-      {/* Phone menu. A modal dialog keeps focus inside and closes on Escape. */}
+      {/* Phone menu. A modal dialog keeps focus inside and closes on Escape. Its animation is in globals.css. */}
       <dialog
         ref={dialogRef}
         aria-label="Menu"
-        onClose={() => setOpen(false)}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-x-hidden overflow-y-auto bg-page text-bright"
+        onClose={handleClose}
+        className="phone-menu fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-x-hidden overflow-y-auto bg-page text-bright"
       >
-        {open && (
-          <div aria-hidden="true" className="menu-edge-glow pointer-events-none fixed inset-0">
-            {glitter && (
-              <div className="menu-edge-mask h-full w-full">
-                <GlitterWrap />
-              </div>
-            )}
-          </div>
-        )}
+        <div aria-hidden="true" className="menu-edge-glow pointer-events-none fixed inset-0">
+          {glitter && (
+            <div className="menu-edge-mask h-full w-full">
+              <GlitterWrap />
+            </div>
+          )}
+        </div>
 
         <div className="relative flex min-h-full flex-col">
           <div className={`${barClass} shrink-0`}>
             <Logo onClick={closeMenu} />
             <button ref={closeRef} type="button" onClick={closeMenu} className={toggleClass}>
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5" stroke="currentColor" strokeWidth="2">
-                <path d="M3 3l14 14M17 3L3 17" />
-              </svg>
+              {/* The menu button's three lines, turned into an X while open. */}
+              <span aria-hidden="true" className="menu-icon flex flex-col gap-[5px]">
+                <span className="block h-0.5 w-5 bg-bright" />
+                <span className="block h-0.5 w-5 bg-bright" />
+                <span className="block h-0.5 w-5 bg-bright" />
+              </span>
               Close
             </button>
           </div>

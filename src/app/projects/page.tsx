@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
-import PageShell from "@/components/PageShell";
-import Placeholder from "@/components/Placeholder";
-import ProjectCard from "@/components/ProjectCard";
+import PageShell, { columnClass } from "@/components/PageShell";
+import ProjectSection from "@/components/ProjectSection";
 import { projects } from "@/content/projects";
 
 export const metadata: Metadata = { title: "Projects" };
 
 export default function ProjectsPage() {
   return (
-    <PageShell>
-      <h1 className="font-display text-4xl tracking-[0.06em] text-bright">Projects</h1>
-      {projects.length === 0 ? (
-        <Placeholder label="Projects content" className="mt-10 min-h-96" />
-      ) : (
-        <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => (
-            <li key={project.slug}>
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
-      )}
+    <PageShell fullWidth>
+      <div className={`${columnClass} pb-16`}>
+        <h1 className="font-display text-5xl tracking-[0.06em] text-bright sm:text-7xl">Projects</h1>
+        <p className="mt-6 max-w-md leading-relaxed text-ink">
+          I consider learning to be one of my hobbies so I pick up side projects when I have time. Keep scrolling to
+          see what I&rsquo;ve worked on!
+        </p>
+      </div>
+      <div>
+        {projects.map((project, i) => (
+          <ProjectSection key={project.slug} project={project} number={i + 1} />
+        ))}
+      </div>
     </PageShell>
   );
 }
