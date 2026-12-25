@@ -61,3 +61,72 @@ body {
 .menu-edge-mask {
   mask-image: linear-gradient(to right, #000, transparent 20%, transparent 80%, #000);
 }
+
+/*
+  Phone menu animation. Change these to adjust how the menu opens.
+*/
+:root {
+  --menu-fade: 200ms; /* how long the menu takes to fade in and out */
+  --menu-ripple-rise: 12px; /* how far each link rises: bigger is a stronger ripple */
+  --menu-ripple-step: 80ms; /* wait between one link and the next: bigger is a slower ripple */
+  --menu-ripple-duration: 300ms; /* how long each link takes to settle */
+  --menu-ease: cubic-bezier(0.16, 1, 0.3, 1); /* starts fast, settles gently */
+}
+
+.phone-menu:not([open]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The three lines form an X while the menu is open. */
+.phone-menu[open] .menu-icon > :nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.phone-menu[open] .menu-icon > :nth-child(2) {
+  opacity: 0;
+}
+
+.phone-menu[open] .menu-icon > :nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@keyframes menu-ripple {
+  from {
+    opacity: 0;
+    transform: translateY(var(--menu-ripple-rise));
+  }
+}
+
+/* Without motion the menu opens and closes instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  /* allow-discrete keeps the menu on screen while it fades out. */
+  .phone-menu {
+    transition:
+      opacity var(--menu-fade) var(--menu-ease),
+      display var(--menu-fade) allow-discrete,
+      overlay var(--menu-fade) allow-discrete;
+  }
+
+  .menu-icon > * {
+    transition:
+      transform var(--menu-fade) var(--menu-ease),
+      opacity var(--menu-fade) var(--menu-ease);
+  }
+
+  .phone-menu[open] nav li {
+    animation: menu-ripple var(--menu-ripple-duration) var(--menu-ease) calc(var(--row) * var(--menu-ripple-step)) backwards;
+  }
+
+  @starting-style {
+    .phone-menu[open] {
+      opacity: 0;
+    }
+
+    /* :nth-child(n) matches all three lines and outranks the X rules above. */
+    .phone-menu[open] .menu-icon > :nth-child(n) {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
