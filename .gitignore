@@ -43,3 +43,6 @@ next-env.d.ts
 # editors / local Python env
 .idea/
 .venv/
+
+# full-size photos, which contain GPS locations
+/photo-originals/

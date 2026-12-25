@@ -130,3 +130,20 @@ body {
     }
   }
 }
+
+/* Photography: hidden until the opening is ready to play (see PhotoCollage.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .photo-collage:not([data-ready]) {
+    visibility: hidden;
+  }
+}
+
+/* Keep the scrollbar's space while a photo is zoomed, so the collage doesn't shift. */
+html:has(.photo-zoom[open]) {
+  scrollbar-gutter: stable;
+}
+
+/* A zoomed photo fills the screen, leaving room for the close button. */
+.photo-zoom-picture {
+  width: calc(min(100vw - 2rem, (100dvh - 8rem) * var(--ratio)) * var(--magnify));
+}
