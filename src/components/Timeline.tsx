@@ -32,10 +32,16 @@ const ZOOM = {
 /** Animation settings. */
 const MOTION = {
   tip: 0.65, // sideways: how far across the window the line draws when the page opens
-  intro: 1.4, // sideways: how long that takes, in seconds
+  intro: 1.4, // how long the line takes to draw when the page opens, in seconds
   reveal: 260, // sideways: how many pixels of scrolling it takes for a later point to appear
   start: 0.8, // up and down: a point fades in when it is this far down the window
   fade: 0.6, // up and down: how long that takes, in seconds
+};
+
+/** How the contact details and title fold out when the page opens, in seconds. Same as on the Projects page. */
+const UNFOLD = {
+  step: 0.1, // delay between one piece and the next
+  text: 0.7, // how long each piece takes to slide up
 };
 
 /** Start anyway if the fonts are still loading after this many milliseconds. */
@@ -43,13 +49,43 @@ const MAX_FONT_WAIT = 2000;
 
 /** Keep in step with the `sideways` variant in globals.css. */
 const SIDEWAYS = "(min-width: 64rem) and (prefers-reduced-motion: no-preference)";
+const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 const UPRIGHT = "(max-width: 63.99rem) and (prefers-reduced-motion: no-preference)";
+
+/** When the last of the pieces that fold out starts, in seconds. The timeline follows from there. */
+const lastUnfold = (section: HTMLElement) =>
+  Math.max(0, section.querySelectorAll("[data-unfold]").length - 1) * UNFOLD.step;
+
+/**
+ * Slides the contact details and title up into place one after another: the elements marked `data-unfold`.
+ * Returns the animation, and a function that puts everything back.
+ */
+function unfoldPieces(section: HTMLElement) {
+  const opening = gsap.timeline({ defaults: { duration: UNFOLD.text, ease: "power3.out" } });
+  const splits: SplitText[] = [];
+
+  gsap.utils.toArray<HTMLElement>("[data-unfold]", section).forEach((piece, i) => {
+    const at = i * UNFOLD.step;
+    if (piece.dataset.unfold !== "text") {
+      opening.from(piece, { opacity: 0, y: 16 }, at);
+      return;
+    }
+    const split = SplitText.create(piece, { type: "lines", mask: "lines", aria: "none" });
+    splits.push(split);
+    // Room for letters that reach below the line, such as the g in "gmail".
+    gsap.set(split.masks, { paddingBottom: "0.25em", marginBottom: "-0.25em" });
+    opening.from(split.lines, { yPercent: 130, onComplete: () => split.revert() }, at);
+  });
+
+  return { opening, cleanUp: () => splits.forEach((split) => split.revert()) };
+}
 
 /**
  * Everything stays in place while the page scrolls. First the timeline grows and the contact
  * details shrink, then the timeline slides sideways while its line draws towards each point.
+ * Returns the animation that plays when the page opens, and a function that puts the text back.
  */
-function animateSideways(section: HTMLElement, playIntro: boolean) {
+function animateSideways(section: HTMLElement) {
   const find = gsap.utils.selector(section);
   const [stage] = find<HTMLElement>("[data-stage]");
   const [details] = find<HTMLElement>("[data-details]");
@@ -102,7 +138,7 @@ function animateSideways(section: HTMLElement, playIntro: boolean) {
   scroll.fromTo("[data-fill]", { scaleX: firstTip / width }, { scaleX: 1, duration: travel }, zoomDistance);
 
   // Plays by itself when the page opens.
-  const intro = gsap.timeline({ defaults: { ease: "none" } });
+  const intro = gsap.timeline({ delay: lastUnfold(section), defaults: { ease: "none" } });
   intro.from("[data-line]", { scaleX: 0, duration: MOTION.intro, ease: "power1.inOut" }, 0);
 
   const splits = points.map((point) => {
@@ -130,13 +166,16 @@ function animateSideways(section: HTMLElement, playIntro: boolean) {
     }
     return split;
   });
-  if (!playIntro) intro.progress(1);
 
-  return () => splits.forEach((split) => split.revert());
+  return { opening: intro, cleanUp: () => splits.forEach((split) => split.revert()) };
 }
 
-/** Phones and small windows: the line fills in with scrolling and points fade in as it reaches them. */
-function animateUpright(section: HTMLElement) {
+/**
+ * Phones and small windows: the line fills in with scrolling and points fade in as it reaches them.
+ * When the page opens, the line draws after the title and then the points already in view appear.
+ * Returns the animations of those.
+ */
+function animateUpright(section: HTMLElement, opening: boolean) {
   const find = gsap.utils.selector(section);
   // The space below the timeline lets the last point scroll up far enough to reach this.
   const start = `top ${MOTION.start * 100}%`;
@@ -145,16 +184,32 @@ function animateUpright(section: HTMLElement) {
     ease: "none",
     scrollTrigger: { trigger: find("[data-list]")[0], start, end: `clamp(bottom ${MOTION.start * 100}%)`, scrub: true },
   });
+  const inView: gsap.core.Animation[] = [];
+  if (opening) {
+    inView.push(
+      gsap.from("[data-rail], [data-line]", {
+        scaleY: 0,
+        transformOrigin: "0 0",
+        delay: lastUnfold(section),
+        duration: MOTION.intro,
+        ease: "power2.out",
+      }),
+    );
+  }
   find<HTMLElement>("[data-point]").forEach((point) => {
     const inPoint = gsap.utils.selector(point);
-    gsap
+    const waits = opening && point.getBoundingClientRect().top < window.innerHeight * MOTION.start;
+    const reveal = gsap
       .timeline({
+        delay: waits ? lastUnfold(section) + inView.length * UNFOLD.step : 0,
         defaults: { duration: MOTION.fade, ease: "power2.out" },
         scrollTrigger: { trigger: point, start, toggleActions: "play none none reverse" },
       })
       .from(inPoint("[data-dot]"), { scale: 0 })
       .from(inPoint("[data-text]"), { opacity: 0, y: 16 }, 0);
+    if (waits) inView.push(reveal);
   });
+  return inView;
 }
 
 /**
@@ -172,19 +227,42 @@ export default function Timeline({ children }: { children: ReactNode }) {
     let removed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let size = "";
+    let opened = false;
+    const openings: gsap.core.Animation[] = [];
+
+    /** Jumps to the finished page. */
+    const skip = () => openings.forEach((opening) => opening.progress(1));
+    const onScroll = () => {
+      if (window.scrollY > 10) skip();
+    };
 
     // Phones change height whenever the address bar hides, which doesn't matter to the upright layout.
     const measure = () => `${window.innerWidth} ${window.matchMedia(SIDEWAYS).matches ? window.innerHeight : ""}`;
 
     function build() {
       if (removed || !section) return;
-      const playIntro = size === ""; // Not again after resizing.
       size = measure();
       media?.revert();
       media = gsap.matchMedia(section);
-      media.add(SIDEWAYS, () => animateSideways(section, playIntro));
-      media.add(UPRIGHT, () => animateUpright(section));
-      section.setAttribute("data-ready", ""); // Shows the points (see globals.css).
+      openings.length = 0;
+      media.add(SIDEWAYS, () => {
+        const { opening, cleanUp } = animateSideways(section);
+        openings.push(opening);
+        if (opened) opening.progress(1); // Not again after resizing.
+        return cleanUp;
+      });
+      media.add(UPRIGHT, () => {
+        openings.push(...animateUpright(section, !opened));
+      });
+      media.add(MOTION_OK, () => {
+        if (opened) return;
+        const { opening, cleanUp } = unfoldPieces(section);
+        openings.push(opening);
+        return cleanUp;
+      });
+      opened = true;
+      onScroll(); // The browser may have returned to a place further down.
+      section.setAttribute("data-ready", ""); // Shows everything (see globals.css).
     }
 
     function onResize() {
@@ -198,10 +276,16 @@ export default function Timeline({ children }: { children: ReactNode }) {
     const timeout = new Promise((resolve) => setTimeout(resolve, MAX_FONT_WAIT));
     Promise.race([document.fonts.ready, timeout]).then(build);
     window.addEventListener("resize", onResize);
+    // Any scroll, click, tap or key skips the opening.
+    const skippers = ["wheel", "touchmove", "pointerdown", "keydown"];
+    skippers.forEach((type) => window.addEventListener(type, skip, { passive: true }));
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       removed = true;
       clearTimeout(timer);
       window.removeEventListener("resize", onResize);
+      skippers.forEach((type) => window.removeEventListener(type, skip));
+      window.removeEventListener("scroll", onScroll);
       media?.revert();
     };
   }, []);
@@ -211,7 +295,7 @@ export default function Timeline({ children }: { children: ReactNode }) {
   return (
     <div ref={sectionRef} className="timeline" style={{ ...SIZES, "--track": trackWidth } as CSSProperties}>
       <noscript>
-        <style>{".timeline [data-zoomer] { visibility: visible !important; }"}</style>
+        <style>{".timeline [data-stage] { visibility: visible !important; }"}</style>
       </noscript>
 
       <div
@@ -230,16 +314,20 @@ export default function Timeline({ children }: { children: ReactNode }) {
           <div data-track className="sideways:relative sideways:ml-(--edge) sideways:h-full sideways:w-(--track)">
             <h2
               id="timeline-title"
+              data-unfold="text"
               className="font-display text-4xl leading-none tracking-[0.06em] text-bright sideways:absolute sideways:bottom-1/2 sideways:left-0 sideways:w-min sideways:pb-[0.4em] sideways:text-[2.75em]"
             >
               {timeline.title}
             </h2>
-            <p className="mt-3 font-mono text-sm text-muted sideways:absolute sideways:top-1/2 sideways:left-0 sideways:mt-0 sideways:pt-[1em] sideways:text-[0.85em]">
+            <p
+              data-unfold="text"
+              className="mt-3 font-mono text-sm text-muted sideways:absolute sideways:top-1/2 sideways:left-0 sideways:mt-0 sideways:pt-[1em] sideways:text-[0.85em]"
+            >
               {timeline.period}
             </p>
 
             <div data-list className="relative mt-12 ml-1.5 sideways:static sideways:m-0">
-              <div aria-hidden="true" className="absolute top-0 left-0 h-full w-px bg-line sideways:hidden" />
+              <div data-rail aria-hidden="true" className="absolute top-0 left-0 h-full w-px bg-line sideways:hidden" />
               <div
                 data-line
                 aria-hidden="true"

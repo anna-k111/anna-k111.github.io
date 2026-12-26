@@ -18,9 +18,10 @@ export default function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-ink select-all">{email}</span>
+      <span data-unfold="text" className="text-ink select-all">{email}</span>
       <button
         type="button"
+        data-unfold="fade"
         onClick={copy}
         className="rounded-md border border-line px-[0.9em] py-[0.35em] text-[0.75em] text-bright hover:border-bright"
       >

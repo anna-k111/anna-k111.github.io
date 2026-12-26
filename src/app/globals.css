@@ -162,9 +162,9 @@ html:has(.photo-zoom[open]) {
   }
 }
 
-/* Contact timeline: hidden until its animation is ready, so nothing flashes or jumps first (see Timeline.tsx). */
+/* Contact page: hidden until its opening animation is ready, so nothing flashes or jumps first (see Timeline.tsx). */
 @media (prefers-reduced-motion: no-preference) {
-  .timeline:not([data-ready]) [data-zoomer] {
+  .timeline:not([data-ready]) [data-stage] {
     visibility: hidden;
   }
 }

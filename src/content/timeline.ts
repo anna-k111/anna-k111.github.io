@@ -9,11 +9,11 @@ export const timeline: { title: string; period: string; points: TimelinePoint[] 
     { date: "May 2024", text: "Voted in as VP Finance for Inertia, McGill's Modern Dance Collective." },
     {
       date: "May 2025",
-      text: "Transitioned from VP Finance to Co-President of Inertia, holding onto this position for one year.",
+      text: "Transitioned from VP Finance to Co-President of Inertia, holding this position for one year.",
     },
     {
       date: "January 2026",
-      text: "Worked as an Undergraduate Course Assistant for Math 223, where I graded and gave students feedback on Linear Algebra assignments.",
+      text: "Worked as an Undergraduate Course Assistant for Math 223, grading and providing students with feedback on Linear Algebra assignments.",
     },
     {
       date: "September 2026",
@@ -21,8 +21,8 @@ export const timeline: { title: string; period: string; points: TimelinePoint[] 
     },
     {
       date: "May 2027",
-      text: "Actively searching for research opportunities in the field of AI Ethics and Safety and Data Science Internships.",
+      text: "Actively searching for Data Science internships or research opportunities in AI Ethics and Safety.",
     },
-    { date: "April 2028", text: "Graduating from McGill University!" },
+    { date: "April 2028", text: "Expected graduation from McGill University!" },
   ],
 };
