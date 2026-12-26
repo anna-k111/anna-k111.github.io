@@ -426,14 +426,25 @@ function __OriginkitBase_GlitterWrap(props: Props) {
 
                 // Streak from previous projected position to current. Kept
                 // thin so trails read as fine lines, not painted strokes.
+                // With `streaks` (added for the star tunnel, not part of the
+                // original), a star that moves further than its own size in one
+                // frame is drawn as a solid line instead of a row of squares.
+                const streak =
+                    propsRef.current.streaks &&
+                    Math.hypot(sx - s.px, sy - s.py) > r * 2
                 if (!Number.isNaN(s.px) && !Number.isNaN(s.py)) {
-                    ctx.globalAlpha = a * 0.5
+                    ctx.globalAlpha = streak ? a : a * 0.5
                     ctx.strokeStyle = colStr
-                    ctx.lineWidth = Math.max(0.4, r * 0.4)
+                    ctx.lineWidth = streak ? r : Math.max(0.4, r * 0.4)
                     ctx.beginPath()
                     ctx.moveTo(s.px, s.py)
                     ctx.lineTo(sx, sy)
                     ctx.stroke()
+                }
+                if (streak) {
+                    s.px = sx
+                    s.py = sy
+                    continue
                 }
 
                 // Tiny dot head — fillRect instead of arc(): at sub-pixel radii
@@ -529,6 +540,7 @@ type Props = {
     glitterIntensity: number
     trailAmount: number
     reverse: boolean
+    streaks?: boolean
     style?: CSSProperties
 }
 
@@ -555,6 +567,9 @@ const __originkitPresetProps = {
   "turbulence": 1,
   "trailAmount": 14
 };
+
+/** The settings the glitter normally runs with. */
+export const GLITTER = { ...COMPONENT_DEFAULTS, ...__originkitPresetProps };
 
 export default function GlitterWrap(props: Record<string, unknown>) {
   return <__OriginkitBase_GlitterWrap {...({ ...__originkitPresetProps, ...props } as unknown as import("react").ComponentProps<typeof __OriginkitBase_GlitterWrap>)} />;

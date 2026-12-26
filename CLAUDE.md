@@ -18,7 +18,7 @@ Important things are under `src/`, where components, app and content live.
 - `src/app/`: pages. Colors and fonts are set in `globals.css`.
 - `src/components/`: shared pieces.
   - `SiteHeader`: logo and menu on every page, plus the full-screen phone menu.
-  - `ScrollIntro`, `HomeExit`: the landing greeting, and its exit animation when leaving Home through the menu.
+  - `ScrollIntro`, `HomeExit`: the landing greeting, and the star tunnel when leaving Home through the menu.
   - `PageShell`: page column. With `fullWidth`, children apply `columnClass` themselves.
   - `PhotoCollage`, `PhotoZoom`: the photography page's opening animation and collage, and the full-screen zoom. Timings are at the top of each file.
   - `Timeline`: the Contact page timeline, animated with `gsap`. Sizes, zoom and timings are at the top of the file. The contact details are passed in as `children`.
@@ -35,7 +35,7 @@ Important things are under `src/`, where components, app and content live.
 ## Design decisions I've made
 - Dark background on every page. It is black for now; deep navy is the alternative.
 - Menu links and "View Case Study" buttons: gray mono uppercase that turns white on hover.
-- The greeting exit animation lasts 0.6 seconds and only plays when leaving Home.
+- Leaving Home through the menu: the greeting fades out and the glitter speeds up into a tunnel of stars, then fades to black as the next page opens. It lasts 1.8 seconds and only plays when leaving Home. Settings are in `TUNNEL` in `HomeExit.tsx`.
 - Phone menu: stacked links with lines between them, and glitter only at the left and right edges. It fades in, then the links ripple in from top to bottom. Closing is a plain fade. Timings are the `--menu-*` settings in `globals.css`.
 - Projects page: numbered sections with faint full-width lines between them. The image goes on the right, or between the description and button on phones, with square corners. On laptops (1024px and up) the heading is large and at the left; scrolling shrinks and fades it while the first project grows to fill the screen, on plain black. Faint gray lines above and below the first project move apart as it grows. Later projects each fill a screen.
 - The Projects page unfolds every time it opens: text slides up, the gray lines draw across and the plot opens downwards. Any scroll, click or key skips it.
