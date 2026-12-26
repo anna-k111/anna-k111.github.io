@@ -39,7 +39,7 @@ Important things are under `src/`, where components, app and content live.
 - Phone menu: stacked links with lines between them, and glitter only at the left and right edges. It fades in, then the links ripple in from top to bottom. Closing is a plain fade. Timings are the `--menu-*` settings in `globals.css`.
 - Projects page: numbered sections with faint full-width lines between them. The image goes on the right, or between the description and button on phones, with square corners. On laptops (1024px and up) the heading is large and at the left; scrolling shrinks and fades it while the first project grows to fill the screen, on plain black. Faint gray lines above and below the first project move apart as it grows. Later projects each fill a screen.
 - The Projects page unfolds every time it opens: text slides up, the gray lines draw across and the plot opens downwards. Any scroll, click or key skips it.
-- Photography page: photos print out in a central stack, all cropped to one 3:4 size, then glide into my collage and uncrop. It plays every time the page opens, and any click, scroll or key skips it. One column on phones, with the three McGill photos side by side. They print separately but open as one block (`parts` in `photos.ts`). On touch screens, a zoomed photo has arrows to the previous and next one. No captions.
+- Photography page: photos print out in a central stack, all cropped to one 3:4 size, then glide into my collage and uncrop. It plays every time the page opens, and any click, scroll or key skips it. One column on phones, with the three McGill photos side by side. They print separately but open as one block (`parts` in `photos.ts`). On touch screens, a zoomed photo has arrows to the previous and next one. On laptops and tablets, scrolling zooms the whole collage in while moving down, is largest on the McGill photos, then zooms out while moving down to the bottom (`SCROLL_ZOOM` in `PhotoCollage.tsx`). No captions.
 - Contact page: contact details first, then my timeline. On laptops (1024px and up) both share one screen: scrolling first enlarges the timeline while my details shrink towards the top left, then slides the timeline sideways. On phones or without motion it runs up and down, with no zoom. White on black, no accent color. No resume download and no heavy technical detail, because the site is public.
 
 ## Conventions and how to work with me
@@ -50,7 +50,7 @@ Important things are under `src/`, where components, app and content live.
 ## Current status (last updated 2026-12-25)
 Update this section at the end of a session. Check `git status` and `git log` too, since they may be newer.
 
-**Branch:** `projects`, for the Projects page. The branches build on each other: `landing-menu`, then `photography`, `contact` and `projects`. None of them are merged into `main` yet.
+**Branch:** `photography`, brought up to date with `projects`, so it holds everything. `landing-menu`, `contact` and `projects` are older points of the same work. None of them are merged into `main` yet.
 
 **Done:** landing page, header and phone menu, dark theme, Projects page layout with the Genomic PCA section, photography page, Contact page, Projects page zoom layout.
 
